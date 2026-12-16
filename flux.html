@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172b3a">
+<title>Flux IA — SLOW IA</title>
+<style>
+:root{--navy:#172b3a;--mint:#b9d8ca;--mint2:#e7f1eb;--sand:#f5f2eb;--paper:#fffefa;--ink:#24313a;--muted:#697780;--line:#e4e8e5;--accent:#bb9862}
+*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.6 system-ui,sans-serif}.wrap{width:min(900px,calc(100% - 32px));margin:auto}header{background:var(--navy);color:white;padding:18px 0}.brand{font-weight:750}.brand small{display:block;color:#b9c8cf;font-size:11px;font-weight:400;letter-spacing:1px}a{color:inherit}.hero{background:var(--navy);color:white;padding:35px 0 65px}.hero h1{font:500 clamp(34px,5vw,52px)/1.1 Georgia,serif;margin:8px 0 14px}.hero p{color:#d2dde1;max-width:680px}.eyebrow{color:var(--mint);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700}main{margin-top:-28px;padding-bottom:60px}.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 15px 40px #172b3a12;margin-bottom:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{width:100%;border:1px solid #dce3df;border-radius:7px;padding:11px;background:white;color:var(--ink);font:inherit}.field:focus{outline:2px solid #b9d8ca}.fieldarea{min-height:110px;resize:vertical}.label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;font-weight:750;color:#66767a;margin:0 0 7px}.hint{font-size:12px;color:var(--muted);margin:7px 0 0}.speedrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.speedrow strong{font:26px Georgia,serif;color:var(--navy)}input[type=range]{width:100%;accent-color:#527e6a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:7px;padding:11px 17px;font:inherit;font-weight:700;background:var(--navy);color:white}.btn.secondary{background:#edf2ef;color:var(--navy);border:1px solid #dbe5df}.btn:disabled{opacity:.45;cursor:not-allowed}.output{min-height:220px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;border:1px solid var(--line);border-radius:8px;background:white;padding:18px}.status{font-size:12px;color:#527e6a;background:#edf5ef;border-radius:20px;padding:5px 10px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.note{font-size:13px;background:var(--mint2);border-left:3px solid #789e88;padding:13px 15px;border-radius:0 7px 7px 0;color:#3e5b4b;margin-top:16px}.warning{font-size:13px;background:#fff5e8;border-left:3px solid #bb9862;padding:13px 15px;border-radius:0 7px 7px 0;color:#654d2d;margin-top:12px}.back{display:inline-block;margin-top:15px;color:#d2dde1}@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">◷ SLOW IA<small>LE NUMÉRIQUE À UN RYTHME HUMAIN</small></div></div></header>
+<section class="hero"><div class="wrap"><div class="eyebrow">Laboratoire · Flux IA</div><h1>Recevoir une réponse à votre rythme.</h1><p>Connectez un service compatible avec l'API OpenAI, posez une question et choisissez la vitesse à laquelle SLOW IA vous présente la réponse.</p><a class="back" href="./">← Retour à l'accueil</a></div></section>
+<main class="wrap">
+<section class="card">
+<h2 style="font:500 25px Georgia,serif;color:var(--navy);margin:0 0 18px">Connexion au service IA</h2>
+<div class="grid">
+<div><label class="label" for="endpoint">Adresse API compatible</label><input class="field" id="endpoint" value="https://api.openai.com/v1/chat/completions" autocomplete="url"><p class="hint">Utilisez l'adresse de l'API de votre fournisseur, terminée par /chat/completions.</p></div>
+<div><label class="label" for="model">Modèle</label><input class="field" id="model" value="gpt-4o-mini" autocomplete="off"></div>
+<div><label class="label" for="apiKey">Clé API personnelle</label><input class="field" id="apiKey" type="password" placeholder="Collez votre clé API ici" autocomplete="off"><p class="hint">La clé reste en mémoire dans cet onglet et n'est pas enregistrée par SLOW IA.</p></div>
+<div><label class="label" for="speed">Vitesse de présentation</label><div class="speedrow"><span class="hint">Lent</span><strong><span id="speedValue">3</span> mots/s</strong><span class="hint">Rapide</span></div><input id="speed" type="range" min="1" max="30" value="3" step="1" oninput="document.getElementById('speedValue').textContent=this.value"></div>
+</div>
+<div style="margin-top:16px"><label class="label" for="prompt">Votre question</label><textarea class="field fieldarea" id="prompt" placeholder="Écrivez votre question ici…"></textarea></div>
+<div class="actions"><button class="btn" id="start" onclick="startStream()">Envoyer la question</button><button class="btn secondary" id="pause" onclick="togglePause()" disabled>Pause</button><button class="btn secondary" id="stop" onclick="stopStream()" disabled>Arrêter</button></div>
+<div class="warning"><strong>À savoir :</strong> cette fonction expérimentale envoie directement votre question et votre clé API au fournisseur indiqué. SLOW IA ne reçoit pas ces données. Le fournisseur peut facturer l'utilisation selon votre contrat. N'utilisez qu'un fournisseur auquel vous faites confiance.</div>
+</section>
+<section class="card">
+<div class="head"><h2 style="font:500 25px Georgia,serif;color:var(--navy);margin:0">Votre réponse</h2><span class="status" id="status">En attente</span></div>
+<div class="output" id="output" aria-live="polite">La réponse apparaîtra ici progressivement, selon la vitesse choisie.</div>
+<p class="hint" id="stats">Aucune réponse reçue.</p>
+<div class="note"><strong>Transparence :</strong> le modèle génère sa réponse chez le fournisseur. SLOW IA régule la présentation à l'écran et peut retenir temporairement les fragments reçus ; cela ne garantit pas une réduction du calcul ni du coût côté fournisseur.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let controller=null,paused=false,active=false,queue=[],renderTimer=null,received=0,shown=0,finished=false;
+function setStatus(s){$('status').textContent=s}
+function updateStats(){$('stats').textContent=shown+' mots présentés · '+received+' mots reçus du flux · '+queue.length+' mots en attente'}
+function stopStream(){if(controller)controller.abort();controller=null;active=false;paused=false;finished=true;clearTimeout(renderTimer);renderTimer=null;queue=[];$('pause').disabled=true;$('pause').textContent='Pause';$('stop').disabled=true;$('start').disabled=false;setStatus('Arrêté');updateStats()}
+function togglePause(){if(!active)return;paused=!paused;$('pause').textContent=paused?'Reprendre':'Pause';setStatus(paused?'En pause':'Présentation en cours');if(!paused)renderNext()}
+function enqueueText(text){const parts=text.match(/\S+\s*/g)||[];for(const p of parts){queue.push(p);received++}updateStats();renderNext()}
+function renderNext(){if(!active||paused||renderTimer)return;if(queue.length){const part=queue.shift();$('output').textContent+=part;shown++;updateStats();const delay=1000/Number($('speed').value);renderTimer=setTimeout(()=>{renderTimer=null;renderNext()},delay);return}if(finished){active=false;$('pause').disabled=true;$('stop').disabled=true;$('start').disabled=false;setStatus('Réponse terminée');return}}
+async function startStream(){
+const endpoint=$('endpoint').value.trim(),model=$('model').value.trim(),key=$('apiKey').value.trim(),prompt=$('prompt').value.trim();
+if(!endpoint||!model||!key||!prompt){setStatus('Complétez les champs');return}
+try{new URL(endpoint)}catch{setStatus('Adresse API invalide');return}
+stopStream();queue=[];received=0;shown=0;finished=false;paused=false;active=true;controller=new AbortController();
+$('output').textContent='';$('start').disabled=true;$('pause').disabled=false;$('stop').disabled=false;$('pause').textContent='Pause';setStatus('Connexion…');updateStats();
+try{
+const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,stream:true,messages:[{role:'user',content:prompt}]}),signal:controller.signal});
+if(!response.ok){const detail=await response.text();throw new Error('Erreur API '+response.status+' : '+detail.slice(0,500))}
+if(!response.body)throw new Error('Ce navigateur ne permet pas de lire ce flux.');
+setStatus('Réponse en cours');const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
+while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||'';for(const event of events){for(const line of event.split(/\r?\n/)){if(!line.startsWith('data:'))continue;const data=line.slice(5).trim();if(data==='[DONE]'){finished=true;renderNext();continue}try{const json=JSON.parse(data);const delta=json.choices?.[0]?.delta?.content;if(typeof delta==='string'&&delta)enqueueText(delta)}catch{}}}}
+finished=true;renderNext();
+}catch(error){if(error.name==='AbortError'){setStatus('Arrêté')}else{setStatus('Erreur');$('output').textContent='Impossible de recevoir la réponse. '+error.message+'\n\nVérifiez l’adresse, la clé, le modèle et les autorisations CORS du fournisseur.'}active=false;$('start').disabled=false;$('pause').disabled=true;$('stop').disabled=true;controller=null}
+}
+</script>
+</body></html>
