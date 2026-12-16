@@ -52,3 +52,7 @@ Les contributions sont les bienvenues : idées, tests d'accessibilité, traducti
 3. Ajouter un découpage par blocs avec temps d'assimilation réglable.
 4. Étudier une extension de navigateur respectueuse de la vie privée.
 5. Prototyper des connexions aux API d'IA, facultatives et transparentes.
+
+## Module expérimental : Flux IA
+
+Le fichier `flux.html` présente une interface de réponse progressive avec réglage de cadence, pause et arrêt. Le serveur `server.js` relaie les réponses en streaming depuis l'API OpenAI sans exposer la clé dans le navigateur. Pour le démarrer, suivre [FLUX-IA.md](./FLUX-IA.md). Ce module nécessite Node.js : il ne peut pas fonctionner en mode connecté sur GitHub Pages seul. L'API peut entraîner des frais selon le compte et le modèle.
