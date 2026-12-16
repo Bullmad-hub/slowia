@@ -1,0 +1,12 @@
+{
+  "name": "SLOW IA — Le numérique à un rythme humain",
+  "short_name": "SLOW IA",
+  "description": "Un outil libre pour choisir son rythme de lecture et reprendre la maîtrise de l'information.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f2eb",
+  "theme_color": "#172b3a",
+  "icons": []
+}
