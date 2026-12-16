@@ -39,7 +39,7 @@ function togglePause(){if(!active)return;paused=!paused;$('pause').textContent=p
 function addToken(token){queue.push(token);received+=countWords(token)}
 function enqueueChunk(chunk,final=false){
  pendingText+=chunk;
- const parts=pendingText.match(/\S+\s*/g)||[];
+ const parts=pendingText.match(/\s*\S+\s*/g)||[];
  if(!parts.length){if(final&&pendingText){addToken(pendingText);pendingText=''}updateStats();return}
  const last=parts[parts.length-1];
  const complete=final||/\s$/.test(last);
