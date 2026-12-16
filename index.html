@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172b3a">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172b3a"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="SlowIA — reprendre la maîtrise du rythme de l'information et de la lecture des réponses des IA.">
 <title>SlowIA — Reprendre le temps de comprendre</title>
 <style>
@@ -62,10 +62,10 @@ function resetReading(){clearTimeout(timer);timer=null;words=[];index=0;paused=f
 function startReading(){resetReading();const raw=$('sourceText').value.trim();if(!raw){$('readStatus').textContent='Ajoutez un texte';return}words=raw.match(/\S+/g)||[];if(!words.length)return;reading=true;$('rendered').textContent='';$('rendered').classList.remove('placeholder');$('readStatus').textContent='Lecture en cours';$('pauseBtn').disabled=false;$('startBtn').disabled=true;tick()}
 function tick(){if(!reading||paused)return;if(index>=words.length){reading=false;$('readStatus').textContent='Lecture terminée';$('startBtn').disabled=false;$('pauseBtn').disabled=true;return}
 const w=words[index];$('rendered').textContent+=(index?' ':'')+w;index++;const pct=Math.round(index/words.length*100);$('progressBar').style.width=pct+'%';$('progressText').textContent=pct+' % lu · '+index+' / '+words.length+' mots';
-let delay=1000/Number($('speed').value);if($('sentencePause').checked&&/[.!?…:]$/.test(w))delay+=700;if($('paragraphPause').checked&&/[.!?…:]$/.test(w)&&index<words.length&&words[index].startsWith(''))delay+=900;
+let delay=1000/Number($('speed').value);const endsSentence=/[.!?…:]$/.test(w);if($('sentencePause').checked&&endsSentence)delay+=900;if($('paragraphPause').checked&&endsSentence&&index<words.length&&/\\n/.test(words[index-1]+' '+words[index]))delay+=1200;
 timer=setTimeout(tick,delay)}
 function togglePause(){if(!reading)return;paused=!paused;$('pauseBtn').textContent=paused?'Reprendre':'Pause';$('readStatus').textContent=paused?'En pause':'Lecture en cours';if(!paused)tick();else clearTimeout(timer)}
 function startBreathing(){if(breathTimer){clearInterval(breathTimer);breathTimer=null;$('breathBtn').textContent="Relancer la pause";$('breathText').textContent="Pause interrompue. Prenez le temps qu'il vous faut.";$('breathCircle').style.transform='scale(1)';return}breathCount=0;breathStep=0;$('breathBtn').textContent='Arrêter';const phases=[['Inspirez',4,1.22],['Expirez',6,1]];function step(){const p=phases[breathStep%2];$('breathCircle').textContent=p[0];$('breathText').textContent='Prenez votre temps · '+(60-breathCount)+' secondes';$('breathCircle').style.transform='scale('+p[2]+')';let n=0;const sub=setInterval(()=>{n++;breathCount++;if(breathCount>=60){clearInterval(sub);clearInterval(breathTimer);breathTimer=null;$('breathCircle').textContent='Terminé';$('breathCircle').style.transform='scale(1)';$('breathText').textContent='Vous pouvez reprendre lorsque vous êtes prêt.';$('breathBtn').textContent='Recommencer';return}if(n>=p[1]){clearInterval(sub);breathStep++;step()}},1000)}step();breathTimer=setInterval(()=>{},60000)}
-$('year').textContent=new Date().getFullYear();
+$('year').textContent=new Date().getFullYear();\nif('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
 </body></html>
