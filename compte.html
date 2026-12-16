@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b28">
+  <title>Mon espace — SLOW IA</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#20312e;background:#f4f6f2}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,460px);background:white;border:1px solid #e1e8e2;border-radius:20px;padding:30px;box-shadow:0 12px 40px #172b2810}
+    a{color:#315f52}h1{margin:0 0 8px;font-size:1.8rem}p{line-height:1.55;color:#5d6d68}
+    label{display:block;font-weight:600;margin:18px 0 7px}input{width:100%;padding:13px;border:1px solid #cbd6d0;border-radius:10px;font:inherit}
+    button{width:100%;padding:13px;border:0;border-radius:10px;background:#244d43;color:white;font:inherit;font-weight:650;cursor:pointer;margin-top:18px}
+    button.secondary{background:#eaf0eb;color:#244d43}button:disabled{opacity:.55;cursor:wait}
+    .muted{font-size:.92rem}.hidden{display:none!important}.status{padding:12px;border-radius:10px;background:#f0f4f0;margin-top:16px;white-space:pre-wrap}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-weight:750;letter-spacing:.04em;color:#244d43}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="./">SLOW IA</a><span class="muted">Mon espace</span></div>
+  <section id="auth-view">
+    <h1 id="heading">Bienvenue</h1>
+    <p id="intro">Connectez-vous pour retrouver votre espace personnel.</p>
+    <form id="auth-form">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" autocomplete="email" required maxlength="254">
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" required minlength="8">
+      <button id="submit" type="submit">Se connecter</button>
+    </form>
+    <button class="secondary" id="toggle" type="button">Créer un compte</button>
+    <p class="muted">Un compte est personnel. N'utilisez jamais ici une clé API d'un fournisseur d'IA.</p>
+  </section>
+  <section id="space-view" class="hidden">
+    <h1>Votre espace</h1>
+    <p>Vous êtes connecté avec <strong id="user-email"></strong>.</p>
+    <div class="status" id="profile-status">Chargement de votre profil…</div>
+    <button id="logout" type="button">Se déconnecter</button>
+  </section>
+  <div id="message" class="status hidden" role="status" aria-live="polite"></div>
+</main>
+<script type="module" src="./compte.js"></script>
+</body>
+</html>
