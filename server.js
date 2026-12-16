@@ -18,7 +18,7 @@ const server=http.createServer(async(req,res)=>{
  if(!upstream?.ok){const detail=upstream?await upstream.text():"Service IA injoignable";res.writeHead(502,{"Content-Type":"application/json"});res.end(JSON.stringify({error:detail.slice(0,500)}));return}
  res.writeHead(200,{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-cache, no-transform","X-Accel-Buffering":"no"});
  const reader=upstream.body.getReader(),decoder=new TextDecoder();let buffer="";
- req.on("close",()=>reader.cancel().catch(()=>{}));
+ res.on("close",()=>{if(!res.writableEnded)reader.cancel().catch(()=>{});});
  try{while(true){const{value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const events=buffer.split("\n\n");buffer=events.pop()||"";for(const event of events){for(const line of event.split("\n")){if(!line.startsWith("data: "))continue;const data=line.slice(6).trim();if(data==="[DONE]")continue;try{const content=JSON.parse(data).choices?.[0]?.delta?.content;if(typeof content==="string"&&content)res.write(content)}catch{}}}}}catch{}finally{if(!res.destroyed)res.end()}
 });
 server.listen(port,()=>console.log(`SLOW IA prêt sur http://localhost:${port}`));
