@@ -1,0 +1,10 @@
+# Configuration locale contenant la clé publique du projet Supabase
+supabase-config.js
+.env
+.env.*
+!.env.example
+
+# Dépendances et fichiers système
+node_modules/
+.DS_Store
+Thumbs.db
