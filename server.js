@@ -7,16 +7,57 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 3000);
 const apiKey = process.env.OPENAI_API_KEY;
 const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
+
+const mimeTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webmanifest": "application/manifest+json",
+  ".md": "text/markdown; charset=utf-8"
+};
+
+async function serveStatic(req, res) {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  } catch {
+    res.writeHead(400);
+    res.end("Bad request");
+    return;
+  }
+  if (pathname === "/") pathname = "/index.html";
+  const target = path.resolve(root, "." + pathname);
+  if (target !== root && !target.startsWith(root + path.sep)) {
+    res.writeHead(403);
+    res.end("Forbidden");
+    return;
+  }
+  try {
+    const data = await readFile(target);
+    res.writeHead(200, {
+      "Content-Type": mimeTypes[path.extname(target).toLowerCase()] || "application/octet-stream",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    });
+    res.end(data);
+  } catch {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Fichier introuvable");
+  }
+}
+
 const server = http.createServer(async (req, res) => {
-  if (req.method === "GET" && (req.url === "/" || req.url === "/flux.html")) {
-    try {
-      const html = await readFile(path.join(root, "flux.html"));
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(html);
-    } catch {
-      res.writeHead(404);
-      res.end("flux.html introuvable");
+  if (req.method === "GET" || req.method === "HEAD") {
+    if (req.method === "HEAD") {
+      const originalEnd = res.end.bind(res);
+      res.end = (chunk, encoding, callback) => originalEnd(undefined, encoding, callback);
     }
+    await serveStatic(req, res);
     return;
   }
 
@@ -80,7 +121,7 @@ const server = http.createServer(async (req, res) => {
       }),
       signal: upstreamController.signal
     });
-  } catch (error) {
+  } catch {
     if (upstreamController.signal.aborted) return;
     res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
     res.end(JSON.stringify({ error: "Impossible de joindre le fournisseur IA." }));
@@ -118,18 +159,16 @@ const server = http.createServer(async (req, res) => {
           const data = line.slice(5).trim();
           if (data === "[DONE]") continue;
           try {
-            const content = JSON.parse(data).choices?.[0]?.delta?.content;
-            if (typeof content === "string" && content && !res.destroyed) res.write(content);
+            const answer = JSON.parse(data).choices?.[0]?.delta?.content;
+            if (typeof answer === "string" && answer && !res.destroyed) res.write(answer);
           } catch {
-            // Ignore non-JSON SSE lines and keep processing the stream.
+            // Ignore non-JSON SSE lines.
           }
         }
       }
     }
   } catch {
-    if (!upstreamController.signal.aborted && !res.destroyed) {
-      res.end();
-    }
+    if (!upstreamController.signal.aborted && !res.destroyed) res.end();
   } finally {
     if (!res.destroyed && !res.writableEnded) res.end();
     reader.releaseLock();
