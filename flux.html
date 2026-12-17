@@ -33,7 +33,6 @@
     <div class="thread" id="thread"></div></div>
   <div class="composer-wrap">
     <div class="composer">
-      <div class="composer-tools"><button class="appearance-toggle" id="appearanceToggle" type="button" aria-expanded="false">Aa Apparence</button></div>
   <div class="reading-controls" aria-label="Réglages de l’espace de réponse">
     <label class="reading-control">Largeur <input id="responseWidth" type="range" min="520" max="1200" step="20" value="780"><strong><span id="responseWidthValue">780</span> px</strong></label>
 <label class="reading-control">Texte <input id="responseTextSize" type="range" min="13" max="28" step="1" value="15"><strong><span id="responseTextSizeValue">15</span> px</strong></label>
@@ -173,7 +172,7 @@ $('responseWidth').addEventListener('input',updateResponseControls);
 $('responseTextSize').addEventListener('input',()=>applyAppearance({...readAppearance(),fontSize:Number($('responseTextSize').value)}));
 function readResponseControls(){try{return JSON.parse(localStorage.getItem(RESPONSE_CONTROLS_KEY)||'{}')}catch{return {}}}
 applyResponseControls(readResponseControls());
-const RESPONSE_VIEW_KEY='slowia_response_expanded_v1';function setResponseExpanded(expanded){document.querySelector('.app').classList.toggle('response-expanded',expanded);$('expandResponse').textContent=expanded?'Réduire l’espace réponse ↙':'Agrandir la réponse ↗';$('expandResponse').setAttribute('aria-pressed',String(expanded));try{localStorage.setItem(RESPONSE_VIEW_KEY,String(expanded))}catch{}}$('expandResponse').addEventListener('click',()=>setResponseExpanded($('expandResponse').getAttribute('aria-pressed')!=='true'));
+const RESPONSE_VIEW_KEY='slowia_response_expanded_v1';function setResponseExpanded(expanded){document.querySelector('.app').classList.toggle('response-expanded',expanded);$('expandResponse').textContent=expanded?'Réduire l’espace réponse ↙':'Agrandir l’espace réponse ↗';$('expandResponse').setAttribute('aria-pressed',String(expanded));try{localStorage.setItem(RESPONSE_VIEW_KEY,String(expanded))}catch{}}$('expandResponse').addEventListener('click',()=>setResponseExpanded($('expandResponse').getAttribute('aria-pressed')!=='true'));
 
 $('appearanceToggle').addEventListener('click',()=>{const panel=$('appearancePanel');const open=!panel.classList.contains('open');panel.classList.toggle('open',open);$('appearanceToggle').setAttribute('aria-expanded',String(open))});
 ['fontSize','fontFamily','textColor','backgroundColor'].forEach(id=>$(id).addEventListener('input',updateAppearance));$('resetAppearance').addEventListener('click',()=>applyAppearance(defaultAppearance));applyAppearance(readAppearance());try{setResponseExpanded(localStorage.getItem(RESPONSE_VIEW_KEY)==='true')}catch{setResponseExpanded(false)}
