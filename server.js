@@ -25,6 +25,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404); res.end("Not found"); return;
   }
   if (!apiKey) {
+    console.error("[Gemini] GEMINI_API_KEY absente dans les variables Render");
     res.writeHead(503, { "Content-Type": "application/json; charset=utf-8" });
     res.end(JSON.stringify({ error: "Clé GEMINI_API_KEY absente. Configurez-la dans les variables d'environnement." }));
     return;
@@ -72,9 +73,11 @@ const server = http.createServer(async (req, res) => {
   }
   if (!upstream.ok) {
     const detail = await upstream.text().catch(() => "");
+    console.error(`[Gemini] Réponse HTTP ${upstream.status}: ${detail.slice(0, 1500)}`);
     res.writeHead(upstream.status, { "Content-Type": "application/json; charset=utf-8" });
     res.end(JSON.stringify({ error: detail.slice(0, 1000) || "Erreur Gemini." })); return;
   }
+  console.log("[Gemini] Connexion établie; flux de réponse démarré");
   res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" });
   const reader = upstream.body.getReader(), decoder = new TextDecoder();
   let buffer = "";
