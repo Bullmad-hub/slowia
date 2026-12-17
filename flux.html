@@ -1,76 +1,173 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172b3a">
-<title>Flux IA — SLOW IA</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b3a">
+<title>SLOW IA — Conversation</title>
 <style>
-:root{--navy:#172b3a;--mint:#b9d8ca;--mint2:#e7f1eb;--sand:#f5f2eb;--paper:#fffefa;--ink:#24313a;--muted:#697780;--line:#e4e8e5;--accent:#bb9862}
-*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.6 system-ui,sans-serif}.wrap{width:min(900px,calc(100% - 32px));margin:auto}header{background:var(--navy);color:white;padding:18px 0}.brand{font-weight:750}.brand small{display:block;color:#b9c8cf;font-size:11px;font-weight:400;letter-spacing:1px}a{color:inherit}.hero{background:var(--navy);color:white;padding:35px 0 65px}.hero h1{font:500 clamp(34px,5vw,52px)/1.1 Georgia,serif;margin:8px 0 14px}.hero p{color:#d2dde1;max-width:680px}.eyebrow{color:var(--mint);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700}main{margin-top:-28px;padding-bottom:60px}.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 15px 40px #172b3a12;margin-bottom:18px}.field{width:100%;border:1px solid #dce3df;border-radius:7px;padding:11px;background:white;color:var(--ink);font:inherit}.field:focus{outline:2px solid #b9d8ca}.fieldarea{min-height:130px;resize:vertical}.label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;font-weight:750;color:#66767a;margin:0 0 7px}.hint{font-size:12px;color:var(--muted);margin:7px 0 0}.speedrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.speedrow strong{font:26px Georgia,serif;color:var(--navy)}input[type=range]{width:100%;accent-color:#527e6a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:7px;padding:11px 17px;font:inherit;font-weight:700;background:var(--navy);color:white}.btn.secondary{background:#edf2ef;color:var(--navy);border:1px solid #dbe5df}.btn:disabled{opacity:.45;cursor:not-allowed}.output{min-height:220px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;border:1px solid var(--line);border-radius:8px;background:white;padding:18px}.status{font-size:12px;color:#527e6a;background:#edf5ef;border-radius:20px;padding:5px 10px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.note{font-size:13px;background:var(--mint2);border-left:3px solid #789e88;padding:13px 15px;border-radius:0 7px 7px 0;color:#3e5b4b;margin-top:16px}.warning{font-size:13px;background:#fff5e8;border-left:3px solid #bb9862;padding:13px 15px;border-radius:0 7px 7px 0;color:#654d2d;margin-top:12px}.back{display:inline-block;margin-top:15px;color:#d2dde1}@media(max-width:650px){.card{padding:18px}}
+:root{--navy:#172b3a;--mint:#b9d8ca;--paper:#fffefa;--ink:#24313a;--muted:#758087;--line:#e4e8e5;--bg:#f5f2eb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+.app{height:100vh;display:flex;overflow:hidden}.sidebar{width:270px;flex-shrink:0;background:#f1f3f1;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px;gap:14px}
+.brand{font-weight:800;font-size:20px;color:var(--navy)}.brand small{display:block;font-size:10px;letter-spacing:1.2px;color:var(--muted);font-weight:500}
+.btn{border:0;border-radius:8px;padding:10px 13px;font:inherit;font-weight:650;cursor:pointer}.new{background:var(--navy);color:white;text-align:left}.history-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:750;margin:4px 0}
+.history{overflow:auto;display:flex;flex-direction:column;gap:5px}.conversation{display:flex;align-items:center;gap:6px;border-radius:8px;padding:8px 9px;cursor:pointer;color:#34414a}.conversation.active{background:#dfe9e3}.conversation .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:13px}.conversation button{border:0;background:transparent;color:#7a8589;cursor:pointer;font-size:16px;padding:0 3px}
+.sidebar-foot{margin-top:auto;font-size:11px;color:var(--muted)}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;height:100vh}.app.response-expanded .sidebar{display:none}.app.response-expanded .thread{width:min(1100px,100%)}.app.response-expanded .chat{padding-left:clamp(20px,5vw,64px);padding-right:clamp(20px,5vw,64px)}.expand-response{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;color:var(--navy);font:inherit;font-size:12px;font-weight:650;cursor:pointer}.topbar{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0}.topbar strong{font-weight:700;color:var(--navy)}.top-actions{display:flex;align-items:center;gap:10px}.appearance-toggle{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 11px;color:var(--navy);font:inherit;font-size:12px;font-weight:650;cursor:pointer}.appearance-panel{position:static;width:100%;margin:0 0 10px;background:#f8faf8;border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:none;display:none}.appearance-panel.open{display:block}.appearance-panel.response-tools{display:block;max-width:1100px;margin:0 auto 22px}.appearance-panel.response-tools h2{font-size:14px;margin-bottom:8px}.appearance-panel.response-tools .appearance-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.appearance-panel.response-tools .appearance-actions{margin-top:8px}.composer-tools{display:flex;justify-content:flex-end;margin-bottom:6px}.appearance-toggle{border:1px solid var(--line);background:#f8faf8;border-radius:8px;padding:6px 10px;color:var(--navy);font:inherit;font-size:12px;font-weight:650;cursor:pointer}.appearance-panel h2{font:600 17px system-ui;margin:0 0 12px;color:var(--navy)}.appearance-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.appearance-control{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}.appearance-control input[type=range],.appearance-control select{width:100%}.appearance-control select{border:1px solid var(--line);border-radius:7px;padding:7px;background:white;color:var(--ink)}.appearance-control input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;background:white;padding:2px}.appearance-actions{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.appearance-actions button{border:0;border-radius:7px;padding:7px 10px;background:#edf2ef;color:var(--navy);cursor:pointer;font-size:12px}.appearance-actions .reset-appearance{background:var(--navy);color:white}.content{font-size:var(--chat-font-size,15px);font-family:var(--chat-font-family,system-ui,sans-serif);color:var(--chat-text-color,var(--ink))}.chat{background:var(--chat-bg,var(--paper))}.status{font-size:12px;color:#527e6a;background:#edf5ef;border-radius:20px;padding:4px 10px}
+.chat{flex:1;overflow:auto;padding:28px 20px 20px}.thread{width:min(780px,100%);margin:0 auto;display:flex;flex-direction:column;gap:22px;min-height:100%}.welcome{text-align:center;margin:auto;color:var(--muted);padding:40px 10px}.welcome h1{font:500 32px Georgia,serif;color:var(--navy);margin:0 0 8px}.message{display:flex;gap:13px;align-items:flex-start}.avatar{width:32px;height:32px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:#e6eee9;color:#345d49;font-size:13px;font-weight:800}.message.user .avatar{background:#e9edf0;color:#43525b}.content{min-width:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;padding-top:3px;line-height:1.8}.who{font-size:12px;font-weight:750;color:#60716c;margin-bottom:4px}.composer-wrap{padding:12px 20px 18px}.composer{width:min(780px,100%);margin:auto;border:1px solid #dce3df;border-radius:14px;padding:10px 12px;background:white;box-shadow:0 4px 20px #172b3a0b}.composer textarea{width:100%;border:0;outline:0;resize:vertical;min-height:56px;max-height:180px;font:inherit;color:var(--ink);padding:5px;background:transparent}.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}.speed{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.speed input{width:100px;accent-color:#527e6a}.speed-presets{display:flex;gap:4px}.speed-presets button{border:1px solid var(--line);border-radius:6px;padding:4px 7px;background:#f8faf8;color:var(--navy);font:inherit;cursor:pointer}.speed-presets button.active{background:var(--navy);color:#fff;border-color:var(--navy)}.paragraph-pause{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap}.paragraph-pause input{accent-color:#527e6a}.pause-duration{display:none;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap}.pause-duration.visible{display:flex}.pause-duration select{border:1px solid var(--line);border-radius:6px;padding:4px;background:#fff;color:var(--navy);font:inherit}.send{background:var(--navy);color:white;padding:8px 14px}.send:disabled{opacity:.45;cursor:not-allowed}.small-actions{display:flex;gap:8px}.secondary{background:#edf2ef;color:var(--navy);font-size:12px;padding:7px 10px}.hint{text-align:center;color:#8a9295;font-size:10px;margin:8px 0 0}
+@media(max-width:700px){.appearance-panel.response-tools .appearance-grid{grid-template-columns:1fr 1fr}.sidebar{width:210px;padding:11px}.topbar{padding:0 14px}.chat{padding:20px 14px}.composer-wrap{padding:10px 12px 14px}}
+@media(max-width:520px){.sidebar{width:58px;padding:10px 7px}.brand{font-size:0}.brand:before{content:"◷";font-size:24px}.brand small,.new-label,.history-title,.conversation .name,.sidebar-foot{display:none}.new{font-size:0;text-align:center;padding:10px}.new:before{content:"+";font-size:20px}.conversation{justify-content:center;padding:9px 3px}.conversation button{display:none}.conversation:before{content:"◷";font-size:14px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="brand">◷ SLOW IA<small>LE NUMÉRIQUE À UN RYTHME HUMAIN</small></div></div></header>
-<section class="hero"><div class="wrap"><div class="eyebrow">Laboratoire · Flux IA</div><h1>Recevoir une réponse à votre rythme.</h1><p>Posez votre question et choisissez la vitesse à laquelle SLOW IA vous présente la réponse.</p><a class="back" href="./">← Retour à l'accueil</a></div></section>
-<main class="wrap">
-<section class="card">
-<h2 style="font:500 25px Georgia,serif;color:var(--navy);margin:0 0 18px">Votre question</h2>
-<label class="label" for="prompt">Écrivez votre question</label>
-<textarea class="field fieldarea" id="prompt" maxlength="12000" placeholder="Prenez votre temps…"></textarea>
-<div style="margin-top:18px"><label class="label" for="speed">Vitesse de présentation</label><div class="speedrow"><span class="hint">Lent</span><strong><span id="speedValue">3</span> mots/s</strong><span class="hint">Rapide</span></div><input id="speed" type="range" min="1" max="30" value="3" step="1" oninput="document.getElementById('speedValue').textContent=this.value"></div>
-<div class="actions"><button class="btn" id="start" onclick="startStream()">Envoyer la question</button><button class="btn secondary" id="pause" onclick="togglePause()" disabled>Pause</button><button class="btn secondary" id="stop" onclick="stopStream()" disabled>Arrêter</button></div>
-<div class="warning"><strong>Protection de la clé :</strong> la clé API est conservée sur le serveur et n'est jamais demandée dans cette page. Le fournisseur IA reçoit votre question et peut facturer son traitement.</div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">◷ SLOW IA<small>LE NUMÉRIQUE À UN RYTHME HUMAIN</small></div>
+  <button class="btn new" id="newChat">＋ <span class="new-label">Nouvelle conversation</span></button>
+  <div class="history-title">Historique</div>
+  <div class="history" id="history"></div>
+  <div class="sidebar-foot">Vos conversations sont conservées sur cet ordinateur, dans ce navigateur.</div>
+</aside>
+<section class="main">
+  <div class="topbar"><strong id="chatTitle">Nouvelle conversation</strong><div class="top-actions"><button class="expand-response" id="expandResponse" type="button" aria-pressed="false">Agrandir la réponse ↗</button><span class="status" id="status">Prêt</span></div></div>
+  <div class="chat" id="chat">
+    <div class="thread" id="thread"></div></div>
+  <div class="composer-wrap">
+    <div class="composer">
+      <div class="composer-tools"><button class="appearance-toggle" id="appearanceToggle" type="button" aria-expanded="false">Aa Apparence</button></div>
+      <section class="appearance-panel" id="appearancePanel" aria-label="Réglages d’apparence"><h2>Apparence de la réponse</h2><div class="appearance-grid">
+      <label class="appearance-control">Taille du texte <strong><span id="fontSizeValue">15</span> px</strong><input id="fontSize" type="range" min="13" max="24" value="15"></label>
+      <label class="appearance-control">Style d’écriture<select id="fontFamily"><option value="system">Sans-serif</option><option value="serif">Sérif</option><option value="readable">Lecture douce</option></select></label>
+      <label class="appearance-control">Couleur du texte<input id="textColor" type="color" value="#24313a"></label>
+      <label class="appearance-control">Fond de lecture<input id="backgroundColor" type="color" value="#fffefa"></label></div>
+      <div class="appearance-actions"><span style="font-size:11px;color:var(--muted)">Réglages mémorisés sur cet appareil</span><button class="reset-appearance" id="resetAppearance" type="button">Réinitialiser</button></div></section>
+      <textarea id="prompt" maxlength="12000" placeholder="Écrivez votre message… (Entrée pour envoyer, Maj+Entrée pour une ligne)"></textarea>
+      <div class="composer-bottom">
+        <div class="speed"><span>Rythme</span><div class="speed-presets" aria-label="Vitesses prédéfinies"><button type="button" data-speed="3" class="active">Lent</button><button type="button" data-speed="10">Normal</button><button type="button" data-speed="20">Rapide</button></div><input id="speed" type="range" min="1" max="30" value="3" aria-label="Vitesse personnalisée"><strong><span id="speedValue">3</span> mots/s</strong></div><label class="paragraph-pause"><input id="paragraphPause" type="checkbox"> Pause entre paragraphes</label><label class="pause-duration" id="pauseDurationWrap">Durée <select id="pauseDuration" aria-label="Durée de la pause"><option value="1000">1 s</option><option value="2000" selected>2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="10000">10 s</option></select></label>
+        <div class="small-actions"><button class="btn secondary" id="pause" disabled>Pause</button><button class="btn secondary" id="stop" disabled>Arrêter</button><button class="btn send" id="send">Envoyer ↑</button></div>
+      </div>
+    </div>
+    <p class="hint">Gemini · Réponses présentées progressivement · Historique enregistré localement</p>
+  </div>
 </section>
-<section class="card">
-<div class="head"><h2 style="font:500 25px Georgia,serif;color:var(--navy);margin:0">Votre réponse</h2><span class="status" id="status">En attente</span></div>
-<div class="output" id="output" aria-live="polite">La réponse apparaîtra ici progressivement, selon la vitesse choisie.</div>
-<p class="hint" id="stats">Aucune réponse reçue.</p>
-<div class="note"><strong>Transparence :</strong> le modèle génère sa réponse chez le fournisseur. SLOW IA régule sa présentation à l'écran. La pause arrête l'affichage, mais ne suspend pas nécessairement le calcul chez le fournisseur et ne réduit pas automatiquement son coût.</div>
-</section>
-</main>
+</div>
 <script>
 const $=id=>document.getElementById(id);
-let controller=null,paused=false,active=false,queue=[],renderTimer=null,received=0,shown=0,finished=false,pendingText='';
+const STORAGE_KEY='slowia_conversations_v1';
+let conversations=[],currentId=null,historyMessages=[],controller=null,paused=false,active=false,queue=[],renderTimer=null,received=0,shown=0,finished=false,pendingText='',currentAssistant=null,newlineStreak=0;
+
 function setStatus(s){$('status').textContent=s}
 function countWords(s){return (s.trim().match(/\S+/g)||[]).length}
-function updateStats(){$('stats').textContent=shown+' mots présentés · '+received+' mots reçus · '+queue.length+' mots en attente'}
-function resetButtons(){$('pause').disabled=true;$('pause').textContent='Pause';$('stop').disabled=true;$('start').disabled=false}
-function stopStream(){if(controller)controller.abort();controller=null;active=false;paused=false;finished=true;pendingText='';clearTimeout(renderTimer);renderTimer=null;queue=[];resetButtons();setStatus('Arrêté');updateStats()}
-function togglePause(){if(!active)return;paused=!paused;$('pause').textContent=paused?'Reprendre':'Pause';setStatus(paused?'Affichage en pause':'Présentation en cours');if(!paused)renderNext()}
-function addToken(token){queue.push(token);received+=countWords(token)}
+function makeId(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)}
+function saveAll(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations))}catch(e){setStatus('Stockage local indisponible')}}
+function titleFrom(text){const clean=text.replace(/\s+/g,' ').trim();return clean.length>34?clean.slice(0,34)+'…':clean||'Nouvelle conversation'}
+function currentConversation(){return conversations.find(c=>c.id===currentId)}
+function renderHistory(){
+ const box=$('history');box.innerHTML='';
+ conversations.slice().sort((a,b)=>b.updatedAt-a.updatedAt).forEach(c=>{
+  const row=document.createElement('div');row.className='conversation'+(c.id===currentId?' active':'');row.title=c.title;
+  const name=document.createElement('span');name.className='name';name.textContent=c.title;
+  const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Supprimer cette conversation';
+  row.append(name,del);row.addEventListener('click',()=>selectConversation(c.id));
+  del.addEventListener('click',e=>{e.stopPropagation();deleteConversation(c.id)});
+  box.append(row);
+ });
+}
+function renderThread(){
+ const thread=$('thread');thread.innerHTML='';
+ $('chatTitle').textContent=currentConversation()?.title||'Nouvelle conversation';
+ if(!historyMessages.length){const welcome=document.createElement('div');welcome.className='welcome';welcome.innerHTML='<h1>Que souhaitez-vous approfondir ?</h1><div>Échangez avec Gemini, à votre rythme.</div>';thread.append(welcome);return}
+ historyMessages.forEach(m=>appendMessage(m.role,m.content));
+ $('chat').scrollTop=$('chat').scrollHeight;
+}
+function appendMessage(role,text){
+ const row=document.createElement('div');row.className='message '+role;
+ const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=role==='user'?'V':'S';
+ const wrap=document.createElement('div');wrap.className='content-wrap';
+ const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'Vous':'SLOW IA';
+ const body=document.createElement('div');body.className='content';body.textContent=text||'';
+ wrap.append(who,body);row.append(avatar,wrap);$('thread').append(row);
+ $('chat').scrollTop=$('chat').scrollHeight;return body;
+}
+function newConversation(){
+ if(active)stopStream();
+ currentId=makeId();historyMessages=[];
+ conversations.push({id:currentId,title:'Nouvelle conversation',messages:[],updatedAt:Date.now()});
+ saveAll();renderHistory();renderThread();$('prompt').focus();setStatus('Nouvelle conversation');
+}
+function selectConversation(id){
+ if(active)stopStream();
+ const c=conversations.find(x=>x.id===id);if(!c)return;
+ currentId=id;historyMessages=Array.isArray(c.messages)?c.messages.slice():[];
+ renderHistory();renderThread();setStatus('Conversation chargée');
+}
+function deleteConversation(id){
+ const c=conversations.find(x=>x.id===id);if(!c)return;
+ if(!confirm('Supprimer définitivement cette conversation ?'))return;
+ conversations=conversations.filter(x=>x.id!==id);
+ if(currentId===id){currentId=null;historyMessages=[];if(conversations.length)selectConversation(conversations.sort((a,b)=>b.updatedAt-a.updatedAt)[0].id);else newConversation()}
+ saveAll();renderHistory();
+}
+function persistCurrent(){
+ const c=currentConversation();if(!c)return;
+ c.messages=historyMessages.slice();c.updatedAt=Date.now();
+ if(c.title==='Nouvelle conversation'&&historyMessages[0]?.role==='user')c.title=titleFrom(historyMessages[0].content);
+ saveAll();renderHistory();$('chatTitle').textContent=c.title;
+}
+function resetButtons(){$('pause').disabled=true;$('pause').textContent='Pause';$('stop').disabled=true;$('send').disabled=false}
+function stopStream(){if(controller)controller.abort();controller=null;active=false;paused=false;finished=true;pendingText='';clearTimeout(renderTimer);renderTimer=null;queue=[];resetButtons();setStatus('Arrêté')}
+function togglePause(){if(!active)return;paused=!paused;$('pause').textContent=paused?'Reprendre':'Pause';setStatus(paused?'Affichage en pause':'Réponse en cours');if(!paused)renderNext()}
+function addToken(token){let paragraphBreak=false;for(const char of token){if(char==='\n'){newlineStreak++;if(newlineStreak>=2)paragraphBreak=true}else if(char!=='\r'){newlineStreak=0}}queue.push({text:token,paragraphBreak});received+=countWords(token)}
 function enqueueChunk(chunk,final=false){
- pendingText+=chunk;
- const parts=pendingText.match(/\s*\S+\s*/g)||[];
- if(!parts.length){if(final&&pendingText){addToken(pendingText);pendingText=''}updateStats();return}
- const last=parts[parts.length-1];
- const complete=final||/\s$/.test(last);
- const limit=complete?parts.length:parts.length-1;
- for(let i=0;i<limit;i++)addToken(parts[i]);
- pendingText=complete?'':last;
- updateStats();renderNext();
+ pendingText+=chunk;const parts=pendingText.match(/\s*\S+\s*/g)||[];
+ if(!parts.length){if(final&&pendingText){addToken(pendingText);pendingText=''}return}
+ const last=parts[parts.length-1],complete=final||/\s$/.test(last),limit=complete?parts.length:parts.length-1;
+ for(let i=0;i<limit;i++)addToken(parts[i]);pendingText=complete?'':last;renderNext();
 }
 function renderNext(){
  if(!active||paused||renderTimer)return;
- if(queue.length){const part=queue.shift();$('output').textContent+=part;shown+=countWords(part);updateStats();renderTimer=setTimeout(()=>{renderTimer=null;renderNext()},1000/Number($('speed').value));return}
- if(finished){active=false;resetButtons();setStatus('Réponse terminée')}
+ if(queue.length){const item=queue.shift(),part=item.text;if(currentAssistant)currentAssistant.textContent+=part;shown+=countWords(part);$('chat').scrollTop=$('chat').scrollHeight;const delay=item.paragraphBreak&&$('paragraphPause').checked?Number($('pauseDuration').value):1000/Number($('speed').value);renderTimer=setTimeout(()=>{renderTimer=null;renderNext()},delay);return}
+ if(finished){active=false;resetButtons();setStatus('Réponse terminée');persistCurrent()}
 }
-async function startStream(){
- const prompt=$('prompt').value.trim();
- if(!prompt){setStatus('Écrivez une question');$('prompt').focus();return}
- if(prompt.length>12000){setStatus('Question trop longue');return}
- if(controller)controller.abort();
- clearTimeout(renderTimer);renderTimer=null;queue=[];pendingText='';received=0;shown=0;finished=false;paused=false;active=true;controller=new AbortController();
- $('output').textContent='';$('start').disabled=true;$('pause').disabled=false;$('stop').disabled=false;$('pause').textContent='Pause';setStatus('Connexion au serveur…');updateStats();
+async function sendMessage(){
+ const prompt=$('prompt').value.trim();if(!prompt){$('prompt').focus();return}if(active)return;
+ if(!currentId)newConversation();
+ if(historyMessages.length>=30){setStatus('Limite de 30 messages. Créez une nouvelle conversation.');return}
+ const nextHistory=[...historyMessages,{role:'user',content:prompt}];
+ clearTimeout(renderTimer);renderTimer=null;queue=[];pendingText='';received=0;shown=0;newlineStreak=0;finished=false;paused=false;active=true;controller=new AbortController();
+ historyMessages=nextHistory;appendMessage('user',prompt);currentAssistant=appendMessage('assistant','');
+ persistCurrent();$('prompt').value='';$('send').disabled=true;$('pause').disabled=false;$('stop').disabled=false;$('pause').textContent='Pause';setStatus('Connexion à Gemini…');
  try{
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:controller.signal});
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:nextHistory}),signal:controller.signal});
   if(!response.ok){let detail='Erreur du serveur ('+response.status+')';try{const data=await response.json();detail=data.error||detail}catch{}throw new Error(detail)}
-  if(!response.body)throw new Error('Ce navigateur ne permet pas de lire le flux.');
-  setStatus('Réponse en cours');const reader=response.body.getReader(),decoder=new TextDecoder();
-  while(true){const {value,done}=await reader.read();if(done)break;enqueueChunk(decoder.decode(value,{stream:true))}
-  enqueueChunk(decoder.decode(),true);finished=true;renderNext();controller=null;
+  if(!response.body)throw new Error('Lecture du flux indisponible.');
+  setStatus('Réponse en cours');const reader=response.body.getReader(),decoder=new TextDecoder();let fullAnswer='';
+  while(true){const {value,done}=await reader.read();if(done)break;const chunk=decoder.decode(value,{stream:true});fullAnswer+=chunk;enqueueChunk(chunk)}
+  const tail=decoder.decode();if(tail){fullAnswer+=tail;enqueueChunk(tail)}
+  enqueueChunk('',true);historyMessages=nextHistory.concat({role:'assistant',content:fullAnswer});persistCurrent();finished=true;renderNext();controller=null;
  }catch(error){
-  if(error.name==='AbortError'){setStatus('Arrêté')}else{setStatus('Erreur');$('output').textContent='Impossible de recevoir la réponse. '+error.message+'\n\nVérifiez que le serveur SLOW IA est démarré et que sa clé API est configurée.'}
-  active=false;controller=null;resetButtons();
+  if(error.name==='AbortError'){setStatus('Arrêté');historyMessages=nextHistory;persistCurrent()}
+  else{setStatus('Erreur');if(currentAssistant)currentAssistant.textContent='Impossible de recevoir la réponse. '+error.message;historyMessages=nextHistory;persistCurrent();active=false;controller=null;resetButtons()}
  }
 }
+$('paragraphPause').addEventListener('change',()=>{$('pauseDurationWrap').classList.toggle('visible',$('paragraphPause').checked)});
+const APPEARANCE_KEY='slowia_appearance_v1';
+const defaultAppearance={fontSize:15,fontFamily:'system',textColor:'#24313a',backgroundColor:'#fffefa'};
+function applyAppearance(settings){const a={...defaultAppearance,...settings};document.documentElement.style.setProperty('--chat-font-size',a.fontSize+'px');document.documentElement.style.setProperty('--chat-text-color',a.textColor);document.documentElement.style.setProperty('--chat-bg',a.backgroundColor);const families={system:'system-ui,sans-serif',serif:'Georgia,serif',readable:'Arial,sans-serif'};document.documentElement.style.setProperty('--chat-font-family',families[a.fontFamily]||families.system);$('fontSize').value=a.fontSize;$('fontSizeValue').textContent=a.fontSize;$('fontFamily').value=a.fontFamily;$('textColor').value=a.textColor;$('backgroundColor').value=a.backgroundColor;try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(a))}catch{}}
+function readAppearance(){try{return JSON.parse(localStorage.getItem(APPEARANCE_KEY)||'{}')}catch{return {}}}
+function updateAppearance(){applyAppearance({fontSize:Number($('fontSize').value),fontFamily:$('fontFamily').value,textColor:$('textColor').value,backgroundColor:$('backgroundColor').value})}
+const RESPONSE_VIEW_KEY='slowia_response_expanded_v1';function setResponseExpanded(expanded){document.querySelector('.app').classList.toggle('response-expanded',expanded);$('expandResponse').textContent=expanded?'Réduire la réponse ↙':'Agrandir la réponse ↗';$('expandResponse').setAttribute('aria-pressed',String(expanded));try{localStorage.setItem(RESPONSE_VIEW_KEY,String(expanded))}catch{}}$('expandResponse').addEventListener('click',()=>setResponseExpanded($('expandResponse').getAttribute('aria-pressed')!=='true'));
+
+$('appearanceToggle').addEventListener('click',()=>{const panel=$('appearancePanel');const open=!panel.classList.contains('open');panel.classList.toggle('open',open);$('appearanceToggle').setAttribute('aria-expanded',String(open))});
+['fontSize','fontFamily','textColor','backgroundColor'].forEach(id=>$(id).addEventListener('input',updateAppearance));$('resetAppearance').addEventListener('click',()=>applyAppearance(defaultAppearance));applyAppearance(readAppearance());try{setResponseExpanded(localStorage.getItem(RESPONSE_VIEW_KEY)==='true')}catch{setResponseExpanded(false)}
+$('newChat').addEventListener('click',newConversation);
+$('send').addEventListener('click',sendMessage);
+$('pause').addEventListener('click',togglePause);
+$('stop').addEventListener('click',stopStream);
+function updateSpeedControls(){const value=Number($('speed').value);$('speedValue').textContent=value;document.querySelectorAll('.speed-presets button').forEach(button=>button.classList.toggle('active',Number(button.dataset.speed)===value));}
+document.querySelectorAll('.speed-presets button').forEach(button=>button.addEventListener('click',()=>{$('speed').value=button.dataset.speed;updateSpeedControls()}));
+$('speed').addEventListener('input',updateSpeedControls);
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+try{const stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(Array.isArray(stored))conversations=stored.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages));}catch{conversations=[]}
+if(conversations.length){conversations.sort((a,b)=>b.updatedAt-a.updatedAt);selectConversation(conversations[0].id)}else newConversation();
 </script>
 </body></html>
