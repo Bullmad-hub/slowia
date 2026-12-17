@@ -5,8 +5,9 @@ import path from "node:path";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 3000);
-const apiKey = process.env.OPENAI_API_KEY;
-const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
+const apiKey = process.env.GEMINI_API_KEY;
+const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
 const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && (req.url === "/" || req.url === "/flux.html")) {
     try {
@@ -19,121 +20,84 @@ const server = http.createServer(async (req, res) => {
     }
     return;
   }
-
   if (req.method !== "POST" || req.url !== "/api/chat") {
-    res.writeHead(404);
-    res.end("Not found");
-    return;
+    res.writeHead(404); res.end("Not found"); return;
   }
-
   if (!apiKey) {
     res.writeHead(503, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: "Clé OPENAI_API_KEY absente. Configurez-la dans l'environnement du serveur." }));
+    res.end(JSON.stringify({ error: "Clé GEMINI_API_KEY absente. Configurez-la dans les variables d'environnement." }));
     return;
   }
-
   let raw = "";
   try {
     for await (const chunk of req) {
       raw += chunk;
-      if (raw.length > 20000) {
+      if (raw.length > 100000) {
         res.writeHead(413, { "Content-Type": "application/json; charset=utf-8" });
-        res.end(JSON.stringify({ error: "Requête trop volumineuse." }));
-        return;
+        res.end(JSON.stringify({ error: "Conversation trop volumineuse." })); return;
       }
     }
-  } catch {
-    res.writeHead(400);
-    res.end("Requête interrompue");
-    return;
-  }
+  } catch { res.writeHead(400); res.end("Requête interrompue"); return; }
 
-  let prompt = "";
-  try {
-    prompt = JSON.parse(raw).prompt?.trim() || "";
-  } catch {
+  let messages;
+  try { messages = JSON.parse(raw).messages; }
+  catch {
     res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: "Corps JSON invalide." }));
-    return;
+    res.end(JSON.stringify({ error: "Corps JSON invalide." })); return;
   }
-
-  if (!prompt || prompt.length > 12000) {
+  if (!Array.isArray(messages) || !messages.length) {
     res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: "Question absente ou trop longue (12 000 caractères maximum)." }));
-    return;
+    res.end(JSON.stringify({ error: "Historique de conversation absent." })); return;
+  }
+  const contents = messages
+    .filter(m => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string" && m.content.trim())
+    .slice(-30)
+    .map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content.slice(0, 12000) }] }));
+  if (!contents.length || contents[contents.length - 1].role !== "user") {
+    res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ error: "La dernière entrée doit être une question." })); return;
   }
 
-  const upstreamController = new AbortController();
-  res.on("close", () => {
-    if (!res.writableEnded) upstreamController.abort();
-  });
-
+  const controller = new AbortController();
+  res.on("close", () => { if (!res.writableEnded) controller.abort(); });
   let upstream;
   try {
-    upstream = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        stream: true,
-        messages: [{ role: "user", content: prompt }]
-      }),
-      signal: upstreamController.signal
-    });
-  } catch (error) {
-    if (upstreamController.signal.aborted) return;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+    upstream = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents }), signal: controller.signal });
+  } catch {
+    if (controller.signal.aborted) return;
     res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: "Impossible de joindre le fournisseur IA." }));
-    return;
+    res.end(JSON.stringify({ error: "Impossible de joindre Gemini." })); return;
   }
-
   if (!upstream.ok) {
     const detail = await upstream.text().catch(() => "");
-    if (!res.headersSent) {
-      res.writeHead(upstream.status, { "Content-Type": "application/json; charset=utf-8" });
-      res.end(JSON.stringify({ error: detail.slice(0, 800) || "Erreur du fournisseur IA." }));
-    }
-    return;
+    res.writeHead(upstream.status, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ error: detail.slice(0, 1000) || "Erreur Gemini." })); return;
   }
-
-  res.writeHead(200, {
-    "Content-Type": "text/plain; charset=utf-8",
-    "Cache-Control": "no-cache, no-transform",
-    "X-Accel-Buffering": "no"
-  });
-
-  const reader = upstream.body.getReader();
-  const decoder = new TextDecoder();
+  res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" });
+  const reader = upstream.body.getReader(), decoder = new TextDecoder();
   let buffer = "";
   try {
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      const events = buffer.split(/\r?\n\r?\n/);
-      buffer = events.pop() || "";
-      for (const event of events) {
-        for (const line of event.split(/\r?\n/)) {
-          if (!line.startsWith("data:")) continue;
-          const data = line.slice(5).trim();
-          if (data === "[DONE]") continue;
-          try {
-            const content = JSON.parse(data).choices?.[0]?.delta?.content;
-            if (typeof content === "string" && content && !res.destroyed) res.write(content);
-          } catch {
-            // Ignore non-JSON SSE lines and keep processing the stream.
-          }
-        }
+      const events = buffer.split(/\r?\n\r?\n/); buffer = events.pop() || "";
+      for (const event of events) for (const line of event.split(/\r?\n/)) {
+        if (!line.startsWith("data:")) continue;
+        try {
+          const data = JSON.parse(line.slice(5).trim());
+          const parts = data.candidates?.[0]?.content?.parts || [];
+          const text = parts.map(p => p.text || "").join("");
+          if (text && !res.destroyed) res.write(text);
+        } catch {}
       }
     }
   } catch {
-    if (!upstreamController.signal.aborted && !res.destroyed) {
-      res.end();
-    }
+    if (!controller.signal.aborted && !res.destroyed) res.end();
   } finally {
     if (!res.destroyed && !res.writableEnded) res.end();
     reader.releaseLock();
   }
 });
-
-server.listen(port, () => console.log(`SLOW IA prêt sur http://localhost:${port}`));
+server.listen(port, () => console.log(`SLOW IA prêt sur le port ${port}`));
