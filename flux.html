@@ -65,7 +65,7 @@
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app">\n<button class="history-backdrop" id="historyBackdrop" type="button" aria-label="Fermer le menu"></button>
 <aside class="sidebar">
   <div class="brand">◷ SLOW IA<small>LE NUMÉRIQUE À UN RYTHME HUMAIN</small></div>
   <button class="btn new" id="newChat">＋ <span class="new-label">Nouvelle conversation</span></button>
@@ -224,7 +224,7 @@ const RESPONSE_VIEW_KEY='slowia_response_expanded_v1';function setResponseExpand
 
 function setAppearanceOpen(open){$('appearancePanel').classList.toggle('open',open);$('appearanceToggle').setAttribute('aria-expanded',String(open))}$('appearanceToggle').addEventListener('click',()=>setAppearanceOpen(!$('appearancePanel').classList.contains('open')));$('appearanceClose').addEventListener('click',()=>setAppearanceOpen(false));
 ['fontFamily','textColor','backgroundColor'].forEach(id=>$(id).addEventListener('input',updateAppearance));$('resetAppearance').addEventListener('click',()=>{applyAppearance(defaultAppearance);$('responseTextSize').value=defaultAppearance.fontSize;$('responseTextSizeValue').textContent=defaultAppearance.fontSize});applyAppearance(readAppearance());try{setResponseExpanded(localStorage.getItem(RESPONSE_VIEW_KEY)==='true')}catch{setResponseExpanded(false)}
-$('newChat').addEventListener('click',()=>{newConversation();$('app')?.classList.remove('history-open');document.querySelector('.app').classList.remove('history-open')});\nfunction toggleHistory(open){document.querySelector('.app').classList.toggle('history-open',open)}\n$('toggleHistory').addEventListener('click',()=>toggleHistory(!document.querySelector('.app').classList.contains('history-open')));\n$('historyBackdrop').addEventListener('click',()=>toggleHistory(false));
+$('newChat').addEventListener('click',()=>{newConversation();document.querySelector('.app').classList.remove('history-open')});\nfunction toggleHistory(open){document.querySelector('.app').classList.toggle('history-open',open)}\n$('toggleHistory').addEventListener('click',()=>toggleHistory(!document.querySelector('.app').classList.contains('history-open')));\n$('historyBackdrop').addEventListener('click',()=>toggleHistory(false));
 $('send').addEventListener('click',sendMessage);
 $('pause').addEventListener('click',togglePause);
 $('stop').addEventListener('click',stopStream);
