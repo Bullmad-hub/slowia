@@ -9,7 +9,8 @@ const apiKey = process.env.GEMINI_API_KEY;
 const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === "GET" && (req.url === "/" || req.url === "/flux.html")) {
+  const pathname = new URL(req.url, "http://localhost").pathname;
+  if (req.method === "GET" && (pathname === "/" || pathname === "/flux.html")) {
     try {
       const html = await readFile(path.join(root, "flux.html"));
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
