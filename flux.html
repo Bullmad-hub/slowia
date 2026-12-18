@@ -65,7 +65,8 @@
 </style>
 </head>
 <body>
-<div class="app">\n<button class="history-backdrop" id="historyBackdrop" type="button" aria-label="Fermer le menu"></button>
+<div class="app">
+<button class="history-backdrop" id="historyBackdrop" type="button" aria-label="Fermer le menu"></button>
 <aside class="sidebar">
   <div class="brand">◷ SLOW IA<small>LE NUMÉRIQUE À UN RYTHME HUMAIN</small></div>
   <button class="btn new" id="newChat">＋ <span class="new-label">Nouvelle conversation</span></button>
@@ -167,7 +168,8 @@ function resetButtons(){$('pause').disabled=true;$('pause').textContent='Pause';
 function stopStream(){if(controller)controller.abort();controller=null;active=false;paused=false;finished=true;pendingText='';clearTimeout(renderTimer);renderTimer=null;queue=[];resetButtons();setStatus('Arrêté')}
 function togglePause(){if(!active)return;paused=!paused;$('pause').textContent=paused?'Reprendre':'Pause';setStatus(paused?'Affichage en pause':'Réponse en cours');if(!paused)renderNext()}
 function replayResponse(body,text){if(active){setStatus('Terminez la lecture en cours avant de répéter.');return}if(!text||!text.trim())return;clearTimeout(renderTimer);renderTimer=null;queue=[];pendingText='';received=0;shown=0;newlineStreak=0;paused=false;finished=true;active=true;controller=null;currentAssistant=body;currentAssistant.textContent='';$('send').disabled=true;$('pause').disabled=false;$('stop').disabled=false;$('pause').textContent='Pause';setStatus('Relecture locale — Gemini non sollicité');const parts=text.match(/\s*\S+\s*/g)||[text];parts.forEach(addToken);renderNext()}
-function addToken(token){let paragraphBreak=false;for(const char of token){if(char==='\n'){newlineStreak++;if(newlineStreak>=2)paragraphBreak=true}else if(char!=='\r'){newlineStreak=0}}queue.push({text:token,paragraphBreak});received+=countWords(token)}
+function addToken(token){let paragraphBreak=false;for(const char of token){if(char==='
+'){newlineStreak++;if(newlineStreak>=2)paragraphBreak=true}else if(char!=='\r'){newlineStreak=0}}queue.push({text:token,paragraphBreak});received+=countWords(token)}
 function enqueueChunk(chunk,final=false){
  pendingText+=chunk;const parts=pendingText.match(/\s*\S+\s*/g)||[];
  if(!parts.length){if(final&&pendingText){addToken(pendingText);pendingText=''}return}
@@ -224,7 +226,10 @@ const RESPONSE_VIEW_KEY='slowia_response_expanded_v1';function setResponseExpand
 
 function setAppearanceOpen(open){$('appearancePanel').classList.toggle('open',open);$('appearanceToggle').setAttribute('aria-expanded',String(open))}$('appearanceToggle').addEventListener('click',()=>setAppearanceOpen(!$('appearancePanel').classList.contains('open')));$('appearanceClose').addEventListener('click',()=>setAppearanceOpen(false));
 ['fontFamily','textColor','backgroundColor'].forEach(id=>$(id).addEventListener('input',updateAppearance));$('resetAppearance').addEventListener('click',()=>{applyAppearance(defaultAppearance);$('responseTextSize').value=defaultAppearance.fontSize;$('responseTextSizeValue').textContent=defaultAppearance.fontSize});applyAppearance(readAppearance());try{setResponseExpanded(localStorage.getItem(RESPONSE_VIEW_KEY)==='true')}catch{setResponseExpanded(false)}
-$('newChat').addEventListener('click',()=>{newConversation();document.querySelector('.app').classList.remove('history-open')});\nfunction toggleHistory(open){document.querySelector('.app').classList.toggle('history-open',open)}\n$('toggleHistory').addEventListener('click',()=>toggleHistory(!document.querySelector('.app').classList.contains('history-open')));\n$('historyBackdrop').addEventListener('click',()=>toggleHistory(false));
+$('newChat').addEventListener('click',()=>{newConversation();document.querySelector('.app').classList.remove('history-open')});
+function toggleHistory(open){document.querySelector('.app').classList.toggle('history-open',open)}
+$('toggleHistory').addEventListener('click',()=>toggleHistory(!document.querySelector('.app').classList.contains('history-open')));
+$('historyBackdrop').addEventListener('click',()=>toggleHistory(false));
 $('send').addEventListener('click',sendMessage);
 $('pause').addEventListener('click',togglePause);
 $('stop').addEventListener('click',stopStream);
