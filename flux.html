@@ -168,8 +168,7 @@ function resetButtons(){$('pause').disabled=true;$('pause').textContent='Pause';
 function stopStream(){if(controller)controller.abort();controller=null;active=false;paused=false;finished=true;pendingText='';clearTimeout(renderTimer);renderTimer=null;queue=[];resetButtons();setStatus('Arrêté')}
 function togglePause(){if(!active)return;paused=!paused;$('pause').textContent=paused?'Reprendre':'Pause';setStatus(paused?'Affichage en pause':'Réponse en cours');if(!paused)renderNext()}
 function replayResponse(body,text){if(active){setStatus('Terminez la lecture en cours avant de répéter.');return}if(!text||!text.trim())return;clearTimeout(renderTimer);renderTimer=null;queue=[];pendingText='';received=0;shown=0;newlineStreak=0;paused=false;finished=true;active=true;controller=null;currentAssistant=body;currentAssistant.textContent='';$('send').disabled=true;$('pause').disabled=false;$('stop').disabled=false;$('pause').textContent='Pause';setStatus('Relecture locale — Gemini non sollicité');const parts=text.match(/\s*\S+\s*/g)||[text];parts.forEach(addToken);renderNext()}
-function addToken(token){let paragraphBreak=false;for(const char of token){if(char==='
-'){newlineStreak++;if(newlineStreak>=2)paragraphBreak=true}else if(char!=='\r'){newlineStreak=0}}queue.push({text:token,paragraphBreak});received+=countWords(token)}
+function addToken(token){let paragraphBreak=false;for(const char of token){if(char==='\n'){newlineStreak++;if(newlineStreak>=2)paragraphBreak=true}else if(char!=='\r'){newlineStreak=0}}queue.push({text:token,paragraphBreak});received+=countWords(token)}
 function enqueueChunk(chunk,final=false){
  pendingText+=chunk;const parts=pendingText.match(/\s*\S+\s*/g)||[];
  if(!parts.length){if(final&&pendingText){addToken(pendingText);pendingText=''}return}
